@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Diary</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="container">
+    <h2>My Diary</h2>
+    <form action="/diary" method="POST">
+      <textarea name="content" placeholder="Write your thoughts here..." required></textarea>
+      <button type="submit">Add Entry</button>
+    </form>
+    <a href="/logout" class="logout">Logout</a>
+    <div class="entries">
+      <% entries.forEach(entry => { %>
+        <div class="entry">
+          <p><%= entry.content %></p>
+          <small><%= entry.createdAt.toDateString() %></small>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</body>
+</html>

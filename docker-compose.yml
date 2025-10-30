@@ -1,0 +1,68 @@
+
+services:
+  node-app:
+    build: ./diary
+    container_name: diary
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/diaryApp
+      - SESSION_SECRET=supersecretkey
+    networks:
+      - monitoring
+    depends_on:
+      - mongodb
+
+  mongodb:
+    image: mongo:6.0
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    networks:
+      - monitoring
+    volumes:
+      - mongodb-data:/data/db
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    networks:
+      - monitoring
+    depends_on:
+      - mongodb-exporter
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana-storage:/var/lib/grafana
+    ports:
+      - "3001:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - monitoring
+
+  mongodb-exporter:
+    image: percona/mongodb_exporter:0.40.0
+    container_name: mongodb_exporter
+    environment:
+      MONGODB_URI: "mongodb://user:password@mongodb:27017"
+    ports:
+      - "9216:9216"
+    networks:
+      - monitoring
+
+volumes:
+  grafana-storage:
+  mongodb-data:
+
+networks:
+  monitoring:
+    driver: bridge
